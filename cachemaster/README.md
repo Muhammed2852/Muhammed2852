@@ -1,38 +1,51 @@
-# 🧹 CacheMaster — منظف الكاش لنظام Windows
+# 🧹 CacheMaster Pro
 
-برنامج سريع واحترافي لتنظيف جميع ملفات الكاش دفعة واحدة، بواجهة عربية داكنة أنيقة.
+**منظف ملفات الكاش لنظام Windows — واجهة عصرية ثنائية اللغة (عربي / English)**
+**Windows cache cleaner — modern bilingual UI (Arabic / English)**
 
-## التشغيل
+![Preview](preview.png)
 
-1. ثبّت [Python 3](https://www.python.org/downloads/) (فعّل خيار *Add to PATH* أثناء التثبيت).
-2. شغّل `cache_cleaner.py` بالنقر المزدوج، أو من موجه الأوامر:
+## التشغيل / How to run
+
+1. ثبّت [Python 3](https://www.python.org/downloads/) (فعّل *Add to PATH*) — Install Python 3 with *Add to PATH*.
+2. شغّل `تشغيل البرنامج.bat` بالنقر المزدوج — يقوم بتثبيت المكتبة المطلوبة تلقائيًا.
+   Run `تشغيل البرنامج.bat` — it installs the required library automatically.
 
 ```bat
+python -m pip install customtkinter
 python cache_cleaner.py
 ```
 
-> 💡 للحصول على تنظيف كامل (Prefetch، كاش Windows Update، السلة)، انقر زر
-> **«إعادة التشغيل بصلاحيات المسؤول»** داخل البرنامج.
+> 💡 للتنظيف الكامل (Prefetch، Windows Update، السلة) انقر «ترقية الصلاحيات» داخل البرنامج.
+> For a full clean (Prefetch, Windows Update, Recycle Bin), press "Elevate to Admin" inside the app.
 
-## ماذا ينظّف؟
+## المزايا / Features
 
-| الفئة | الوصف |
-|---|---|
-| 🗂 ملفات النظام المؤقتة | مجلدا Temp للنظام والمستخدم |
-| ⚡ Prefetch | بيانات تسريع الإقلاع (تحذير: قد يبطئ الإقلاع الأول بعد التنظيف) |
-| 🛠 كاش Windows Update | ملفات التحديثات المحمّلة |
-| 🧾 تقارير الأخطاء | WER و Crash Dumps |
-| 🖼 كاش الصور المصغرة | Thumbnails في Explorer |
-| 🎮 كاش DirectX / Shader | D3DSCache و NVIDIA/AMD |
-| 🌐 كاش المتصفحات | Edge و Chrome و Firefox |
-| 📦 كاش تطبيقات المتجر | مجلد Packages |
-| 🗑 سلة المحذوفات | تفريغ كامل |
-| 📡 كاش DNS | عبر `ipconfig /flushdns` |
+- 🌐 **زر تبديل اللغة فوري** — العربية (RTL) / English (LTR) بضغطة واحدة، الواجهة كلها تنقلب وتُترجم
+  **Instant language switch** — Arabic (RTL) / English (LTR) with one click; the whole layout flips
+- 🔍 **فحص قبل الحذف** — يحسب حجم كل فئة قبل أي حذف
+  **Scan before delete** — measures each category size before removing anything
+- 🎛️ **تحكم كامل** — مفاتيح تشغيل/إيقاف لكل فئة
+  **Full control** — a switch per category
+- ⚡ **سريع وسلس** — الفحص والتنظيف في الخلفية، الواجهة لا تتجمد أبدًا
+  **Fast & smooth** — scan and clean run in background threads; the UI never freezes
+- 🛡️ **آمن** — يتخطى الملفات المقفولة ولا يمس كلمات المرور أو الإعدادات
+  **Safe** — skips locked files; never touches passwords or settings
+- 📦 **بدون مكتبات خارجية تقريبًا** — CustomTkinter فقط
+  **Minimal dependencies** — CustomTkinter only
 
-## المزايا
+## فئات التنظيف / Cleaning categories
 
-- **فحص أولًا**: يحسب حجم كل فئة قبل الحذف — لا حذف غير محسوب.
-- **تحكم كامل**: فعّل أو عطّل أي فئة قبل التنظيف.
-- **سريع وسلس**: الفحص والتنظيف في خيوط خلفية، الواجهة لا تتجمد أبدًا.
-- **أمان**: يتخطى الملفات المقفولة قيد الاستخدام تلقائيًا ولا يحذف إعداداتك أو كلمات المرور المحفوظة.
-- **بدون أي مكتبات خارجية** — Python القياسي فقط.
+| | العربية | English |
+|---|---|---|
+| 🗂️ | ملفات النظام المؤقتة | System Temp Files |
+| ⚡ | Prefetch (تسريع الإقلاع) | Prefetch (Boot Speed-up) |
+| 🛠️ | كاش Windows Update | Windows Update Cache |
+| 🧾 | تقارير أخطاء Windows | Windows Error Reports |
+| 🖼️ | كاش الصور المصغرة | Thumbnail Cache |
+| 🎮 | كاش DirectX / Shader | DirectX / Shader Cache |
+| 🌐 | كاش متصفح Edge | Edge Browser Cache |
+| 🌍 | كاش متصفح Chrome | Chrome Browser Cache |
+| 🦊 | كاش متصفح Firefox | Firefox Browser Cache |
+| 🗑️ | سلة المحذوفات | Recycle Bin |
+| 📡 | كاش DNS | DNS Cache |
