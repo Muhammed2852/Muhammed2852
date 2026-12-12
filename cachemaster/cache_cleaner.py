@@ -156,6 +156,17 @@ CSIDL_APPDATA = 0x1A
 CSIDL_PROFILE = 0x28
 
 
+def dir_size(path):
+    total = 0
+    for root, dirs, files in os.walk(path, onerror=lambda e: None):
+        for f in files:
+            try:
+                total += os.path.getsize(os.path.join(root, f))
+            except OSError:
+                pass
+    return total
+
+
 class Category:
     def __init__(self, icon, name_ar, name_en, paths, danger=False, special=None):
         self.icon = icon
