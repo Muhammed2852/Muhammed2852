@@ -8,6 +8,7 @@ Install:  pip install customtkinter
 
 import os
 import sys
+import time
 import shutil
 import threading
 import subprocess
@@ -77,6 +78,7 @@ T = {
         "status_cleaning": "جارٍ التنظيف...",
         "status_clean_done": "اكتمل التنظيف بنجاح ✔",
         "card_wait": "بانتظار الفحص",
+        "card_scanning": "جارٍ القياس...",
         "card_ready": "جاهز للتنظيف ✔",
         "card_none": "لا يوجد ما يُنظف",
         "card_recycle": "سلة قابلة للتفريغ",
@@ -118,6 +120,7 @@ T = {
         "status_cleaning": "Cleaning in progress...",
         "status_clean_done": "Cleaning completed successfully ✔",
         "card_wait": "Waiting for scan",
+        "card_scanning": "Measuring...",
         "card_ready": "Ready to clean ✔",
         "card_none": "Nothing to clean",
         "card_recycle": "Bin ready to empty",
@@ -156,14 +159,40 @@ CSIDL_APPDATA = 0x1A
 CSIDL_PROFILE = 0x28
 
 
+def iter_dir_size(path, chunk=2000):
+    """يحسب حجم المجلد بـ scandir السريع، ويتخطى الاختصارات والملفات الملوحية،
+    ويُرجع المجموع التراكمي كل chunk ملفًا لتحديث الواجهة بشكل حي."""
+    total = 0
+    count = 0
+    stack = [path]
+    while stack:
+        p = stack.pop()
+        try:
+            with os.scandir(p) as it:
+                for entry in it:
+                    try:
+                        if entry.is_symlink():
+                            continue
+                        if hasattr(entry, "is_junction") and entry.is_junction():
+                            continue
+                        if entry.is_dir(follow_symlinks=False):
+                            stack.append(entry.path)
+                        else:
+                            total += entry.stat(follow_symlinks=False).st_size
+                            count += 1
+                            if count % chunk == 0:
+                                yield total
+                    except OSError:
+                        pass
+        except OSError:
+            pass
+    yield total
+
+
 def dir_size(path):
     total = 0
-    for root, dirs, files in os.walk(path, onerror=lambda e: None):
-        for f in files:
-            try:
-                total += os.path.getsize(os.path.join(root, f))
-            except OSError:
-                pass
+    for t in iter_dir_size(path):
+        total = t
     return total
 
 
@@ -457,6 +486,7 @@ class App(ctk.CTk):
 
     def _scan_worker(self):
         n = len(self.categories)
+        last_ui = 0.0
         for i, cat in enumerate(self.categories):
             if cat.special == "recyclebin":
                 cat.size, cat.scanned = 0, True
@@ -466,9 +496,15 @@ class App(ctk.CTk):
                 self.after(0, self._update_card, i, "—", self.tr("card_dns"), C["muted"])
             else:
                 total = 0
+                self.after(0, self._card_scanning, i)
                 for p in cat.paths:
                     if os.path.isdir(p):
-                        total += dir_size(p)
+                        for running in iter_dir_size(p):
+                            total = running
+                            now = time.monotonic()
+                            if now - last_ui >= 0.2:
+                                last_ui = now
+                                self.after(0, self._live_size, i, self.human_size(total))
                     elif os.path.isfile(p):
                         try:
                             total += os.path.getsize(p)
@@ -484,6 +520,15 @@ class App(ctk.CTk):
                                self.tr("card_none"), C["muted"])
             self.after(0, lambda i=i: self.progress.set((i + 1) / n))
         self.after(0, self._scan_done)
+
+    def _card_scanning(self, index):
+        if index < len(self.cards):
+            self.cards[index]["status"].configure(text=self.tr("card_scanning"),
+                                                  text_color=C["accent"])
+
+    def _live_size(self, index, size_txt):
+        if index < len(self.cards):
+            self.cards[index]["size"].configure(text=size_txt, text_color=C["accent"])
 
     def _update_card(self, index, size_txt, status_txt, color):
         if index >= len(self.cards):
