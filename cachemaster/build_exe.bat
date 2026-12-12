@@ -13,7 +13,7 @@ python -c "import PyInstaller" 2>nul || python -m pip install pyinstaller
 python -c "import customtkinter" 2>nul || python -m pip install customtkinter
 
 python -m PyInstaller --onefile --noconsole --clean ^
-  --name "CacheMasterPro" ^
+  --name "CacheMaster Pro" ^
   --icon "icon.ico" ^
   --collect-all customtkinter ^
   cache_cleaner.py
@@ -28,11 +28,10 @@ if errorlevel 1 (
 echo.
 echo ============================================
 echo   DONE! ✔  الملف جاهز:
-echo   %~dp0dist\CacheMasterPro.exe
+echo   %~dp0dist\CacheMaster Pro.exe
 echo ============================================
 echo.
-echo يمكنك الآن نقل CacheMasterPro.exe لأي مكان —
-echo يعمل بدون تثبيت Python.
-echo.
+
+if exist "%~dp0create_desktop_shortcut.bat" call "%~dp0create_desktop_shortcut.bat"
+
 start "" explorer "%~dp0dist"
-pause

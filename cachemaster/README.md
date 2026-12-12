@@ -7,6 +7,18 @@
 
 ## التشغيل / How to run
 
+### طريقة 1 — ملف تنفيذي EXE (الأفضل) / Build a standalone EXE (recommended)
+
+1. شغّل `build_exe.bat` مرة واحدة — سينشئ `dist\CacheMaster Pro.exe` وينشئ أيقونة على سطح المكتب تلقائيًا
+   Run `build_exe.bat` once — it creates `dist\CacheMaster Pro.exe` and a desktop shortcut automatically
+2. انقل الـ EXE لأي مكان — يعمل بدون Python على أي جهاز ويندوز
+   Move the EXE anywhere — runs without Python on any Windows PC
+
+> 💡 لإعادة إنشاء أيقونة سطح المكتب في أي وقت: شغّل `create_desktop_shortcut.bat`
+> To (re)create the desktop shortcut anytime: run `create_desktop_shortcut.bat`
+
+### طريقة 2 — تشغيل مباشر / Run directly
+
 1. ثبّت [Python 3](https://www.python.org/downloads/) (فعّل *Add to PATH*) — Install Python 3 with *Add to PATH*.
 2. شغّل `تشغيل البرنامج.bat` بالنقر المزدوج — يقوم بتثبيت المكتبة المطلوبة تلقائيًا.
    Run `تشغيل البرنامج.bat` — it installs the required library automatically.
