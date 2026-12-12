@@ -252,6 +252,11 @@ class App(ctk.CTk):
         self.busy = False
         self.freed_total = 0
 
+        try:
+            ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("cachemaster.pro")
+        except Exception:
+            pass
+
         self.f_logo = ctk.CTkFont(family="Segoe UI", size=22, weight="bold")
         self.f_h1 = ctk.CTkFont(family="Segoe UI", size=26, weight="bold")
         self.f_h2 = ctk.CTkFont(family="Segoe UI", size=15, weight="bold")
@@ -262,8 +267,20 @@ class App(ctk.CTk):
         self.f_icon = ctk.CTkFont(size=22)
 
         self.rebuild_ui()
+        self._apply_icon()
         if not IS_ADMIN:
             self.after(500, lambda: self.log(self.tr("need_admin")))
+
+    def _apply_icon(self):
+        try:
+            if getattr(sys, "frozen", False):
+                icon = os.path.join(getattr(sys, "_MEIPASS", ""), "icon.ico")
+            else:
+                icon = os.path.join(os.path.dirname(os.path.abspath(__file__)), "icon.ico")
+            if os.path.exists(icon):
+                self.iconbitmap(icon)
+        except Exception:
+            pass
 
     def tr(self, key, **kw):
         s = T[self.lang][key]
@@ -653,8 +670,35 @@ def main():
     if sys.platform != "win32":
         print("Windows only / هذا البرنامج لنظام Windows فقط.")
         sys.exit(1)
-    app = App()
-    app.mainloop()
+    try:
+        app = App()
+        app.mainloop()
+    except Exception:
+        import traceback
+
+        err = traceback.format_exc()
+        try:
+            base = (os.path.dirname(sys.executable)
+                    if getattr(sys, "frozen", False)
+                    else os.path.dirname(os.path.abspath(__file__)))
+            with open(os.path.join(base, "CacheMaster_error.log"), "w", encoding="utf-8") as f:
+                f.write(err)
+        except Exception:
+            pass
+        try:
+            ctypes.windll.user32.MessageBoxW(
+                0,
+                "حدث خطأ وتم إغلاق البرنامج.\n"
+                "An error occurred and the app had to close.\n\n"
+                "تم حفظ التفاصيل في ملف: CacheMaster_error.log\n"
+                "Details were saved to: CacheMaster_error.log\n\n"
+                + err[-1000:],
+                "CacheMaster Pro — Error / خطأ",
+                0x10,
+            )
+        except Exception:
+            pass
+        sys.exit(1)
 
 
 if __name__ == "__main__":
